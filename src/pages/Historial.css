@@ -7,7 +7,6 @@
 /* Filtros dentro de la tarjeta del listado, mismo tratamiento que en Dashboard */
 .historial-filtros { padding:14px 20px; background:var(--gray-50); border-bottom:1px solid #F0F0EC; }
 .export-btns { display:flex; gap:8px; margin-left:auto; }
-.historial-table { min-width:640px; }
 
 /* Cabecera de columnas fija bajo la barra superior (56px + 1px de borde)
    al hacer scroll. El borde inferior va como sombra porque con
@@ -23,16 +22,39 @@
    al activar un filtro todo lo de debajo baja ~3px */
 .historial-sub .list-clear-filtros { margin-block: -4px; }
 
-/* Truncar columnas de texto largo */
-.historial-table td.col-texto {
-  max-width: 130px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+/* Columnas de ancho fijo. Con el reparto automático el navegador ajusta
+   cada columna al contenido de las filas visibles, así que al cambiar de
+   pestaña o filtro los títulos se movían unos píxeles a izquierda/derecha.
+   Con table-layout: fixed mandan los anchos de la cabecera: las columnas
+   cortas tienen ancho propio y las de texto (proveedor, astilladora,
+   transportista, instalación) se reparten el resto a partes iguales. */
+.historial-table { table-layout: fixed; min-width: 1000px; }
+.historial-table th { box-sizing: border-box; }
+.historial-table th.col-check   { width: 40px; }
+.historial-table th.col-id      { width: 170px; }
+.historial-table th.col-fecha   { width: 110px; }
+.historial-table th.col-especie { width: 110px; }
+.historial-table th.col-estella { width: 130px; }
+.historial-table th.col-peso    { width: 108px; }
+.historial-table th.col-hum     { width: 100px; }
+.historial-table th.col-estado  { width: 160px; }
+.historial-table th.col-firmas  { width: 104px; }
+.historial-table th.col-borrar  { width: 36px; }
+/* Lo que no quepa en su columna se corta con puntos suspensivos */
+.historial-table td { overflow: hidden; text-overflow: ellipsis; }
+.historial-table td.col-estado { overflow: visible; }
+.data-table.historial-table .row-permiso { max-width: 100%; }
 
 @media (max-width: 1400px) {
   .historial-content { padding: 0 var(--gutter) 32px; }
-  .historial-table td.col-texto { max-width: 110px; }
+  .historial-table th.col-id      { width: 150px; }
+  .historial-table th.col-fecha   { width: 92px; }
+  .historial-table th.col-especie { width: 96px; }
+  .historial-table th.col-estella { width: 116px; }
+  .historial-table th.col-peso    { width: 92px; }
+  .historial-table th.col-hum     { width: 84px; }
+  .historial-table th.col-estado  { width: 150px; }
+  .historial-table th.col-firmas  { width: 90px; }
 }
 /* ≤1700px: ocultar Astilladora/Transportista — cubre el hueco del 90% zoom */
 @media (max-width: 1700px) {
@@ -41,7 +63,6 @@
 
 @media (max-width: 1280px) {
   .historial-content { padding: 0 var(--gutter) 28px; }
-  .historial-table { min-width: 560px; }
 }
 @media (max-width: 1100px) {
   .historial-content { padding: 0 var(--gutter) 24px; }

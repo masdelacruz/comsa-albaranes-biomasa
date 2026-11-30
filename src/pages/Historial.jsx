@@ -580,19 +580,20 @@ export default function Historial({ albaranes, empresas = [], usuario, refetch, 
                       aria-label="Seleccionar todos" disabled={filtrados.length === 0} />
                   </th>
                 )}
-                <th>Nº albarán</th>
-                <th>Fecha</th>
+                {/* Anchos fijos por columna (Historial.css): no dependen de las filas visibles */}
+                <th className="col-id">Nº albarán</th>
+                <th className="col-fecha">Fecha</th>
                 <th className="col-texto">Proveedor</th>
                 <th className="col-texto col-opcional">Astilladora</th>
                 <th className="col-texto col-opcional">Transportista</th>
                 <th className="col-texto">Instalación</th>
-                <th>Especie</th>
-                <th>Estella</th>
-                <th style={{textAlign:'right'}}>Peso neto</th>
-                <th style={{textAlign:'right'}}>Humedad</th>
-                <th>Estado</th>
-                <th>Firmas</th>
-                {esSuperadmin && <th style={{width:36,padding:'10px 4px'}}></th>}
+                <th className="col-especie">Especie</th>
+                <th className="col-estella">Estella</th>
+                <th className="col-peso" style={{textAlign:'right'}}>Peso neto</th>
+                <th className="col-hum" style={{textAlign:'right'}}>Humedad</th>
+                <th className="col-estado">Estado</th>
+                <th className="col-firmas">Firmas</th>
+                {esSuperadmin && <th className="col-borrar" style={{padding:'10px 4px'}}></th>}
               </tr>
             </thead>
             <tbody>
