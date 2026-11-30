@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useEffect } from 'react'
+import { useState, useRef, useMemo, useEffect, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Download, Search, FileSpreadsheet, Upload, Trash2, X, Send, SlidersHorizontal, ListChecks, Plus, Pencil, Ban } from 'lucide-react'
 import ExcelJS from 'exceljs'
@@ -55,6 +55,21 @@ const VISTAS = [
 export default function Historial({ albaranes, empresas = [], usuario, refetch, borrarAlbaran, enviarACampoAlbaran }) {
   const navigate = useNavigate()
   const raizRef  = useRef(null)
+  // La cabecera de la tabla queda fija al hacer scroll (position: sticky).
+  // Un contenedor con overflow-x: auto anula el sticky, así que el scroll
+  // horizontal solo se activa cuando la tabla de verdad no cabe.
+  const tablaWrapRef = useRef(null)
+  const [tablaDesborda, setTablaDesborda] = useState(false)
+  useLayoutEffect(() => {
+    const wrap = tablaWrapRef.current
+    const tabla = wrap?.firstElementChild
+    if (!wrap || !tabla || typeof ResizeObserver === 'undefined') return
+    const medir = () => setTablaDesborda(tabla.scrollWidth > wrap.clientWidth + 1)
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(wrap); ro.observe(tabla)
+    return () => ro.disconnect()
+  }, [])
   const [vista,    setVista]    = useEstadoSesion('historial:vista', 'activos')
   const [busqueda, setBusqueda] = useEstadoSesion('historial:busqueda', '')
   const [filtroInstalacion,  setFiltroInstalacion]  = useEstadoSesion('historial:filtroInstalacion', [])
@@ -553,7 +568,7 @@ export default function Historial({ albaranes, empresas = [], usuario, refetch, 
             </div>
           )}
 
-          <div className="historial-tabla-wrap" style={{overflowX:'auto'}}>
+          <div className={`historial-tabla-wrap${tablaDesborda ? ' desborda' : ''}`} ref={tablaWrapRef}>
           <table className="data-table historial-table">
             <thead>
               <tr>

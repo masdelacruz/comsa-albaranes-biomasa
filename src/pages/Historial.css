@@ -9,6 +9,20 @@
 .export-btns { display:flex; gap:8px; margin-left:auto; }
 .historial-table { min-width:640px; }
 
+/* Cabecera de columnas fija bajo la barra superior (56px + 1px de borde)
+   al hacer scroll. El borde inferior va como sombra porque con
+   border-collapse el borde de una celda sticky se queda atrás. */
+.historial-table thead th {
+  position: sticky; top: 57px; z-index: 2;
+  border-bottom: none; box-shadow: inset 0 -1px 0 var(--gray-200);
+}
+/* Scroll horizontal solo si la tabla no cabe (anula el sticky) */
+.historial-tabla-wrap.desborda { overflow-x: auto; }
+
+/* "× Limpiar filtros" no debe hacer crecer la línea del contador: si no,
+   al activar un filtro todo lo de debajo baja ~3px */
+.historial-sub .list-clear-filtros { margin-block: -4px; }
+
 /* Truncar columnas de texto largo */
 .historial-table td.col-texto {
   max-width: 130px;
