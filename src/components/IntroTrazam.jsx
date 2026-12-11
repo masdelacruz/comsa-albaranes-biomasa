@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import TextHoverEffect from './TextHoverEffect'
-import logoIcon from '../assets/logo_biomasa_icon.png'
+import logoIcon from '../assets/logo_biomasa_icon.webp'
 import './IntroTrazam.css'
 
 const CLAVE = 'trazam:intro-vista'

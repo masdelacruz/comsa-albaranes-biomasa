@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, LayoutGrid } from 'lucide-react'
 import Header from '../components/Header'
-import logoBiomasa from '../assets/logo_biomasa_full.png'
-import iconTrabajo from '../assets/icon_trabajo.png'
+import logoBiomasa from '../assets/logo_biomasa_full.webp'
+import iconTrabajo from '../assets/icon_trabajo.webp'
 import './SelectorApp.css'
 
 export default function SelectorApp({ usuario, logout }) {

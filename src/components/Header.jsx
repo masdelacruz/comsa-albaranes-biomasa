@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { LayoutGrid, LogOut, ChevronDown, UserRound } from 'lucide-react'
-import logoIcon from '../assets/logo_biomasa_icon.png'
+import logoIcon from '../assets/logo_biomasa_icon.webp'
 import TrazamLogo from './TrazamLogo'
 import './Header.css'
 

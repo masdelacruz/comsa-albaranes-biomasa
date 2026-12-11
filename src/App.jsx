@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useParams, useSearchParams, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import NuevoAlbaran from './pages/NuevoAlbaran'
@@ -18,6 +18,7 @@ import AuthCallback from './pages/AuthCallback'
 import SelectorApp from './pages/SelectorApp'
 import Trabajo from './pages/Trabajo'
 import Perfil from './pages/Perfil'
+import NoEncontrada from './pages/NoEncontrada'
 import { useAlbaranes } from './hooks/useAlbaranes'
 import { api } from './lib/api'
 import { useAlbaranActions } from './hooks/useAlbaranActions'
@@ -195,6 +196,7 @@ function AppConDatos({ usuario, logout, actualizarUsuario }) {
             : <Navigate to="/albaranes" replace />
         } />
         <Route path="perfil"         element={<Perfil usuario={usuario} actualizarUsuario={actualizarUsuario} logout={logout} />} />
+        <Route path="*"              element={<NoEncontrada />} />
       </Route>
     </Routes>
   )
@@ -210,9 +212,26 @@ function AppInner() {
   return <AppConDatos usuario={usuario} logout={logout} actualizarUsuario={actualizarUsuario} />
 }
 
+// Título de pestaña por sección, para distinguir varias pestañas abiertas.
+const TITULOS = [
+  [/^\/panel/, 'Panel'], [/^\/albaranes/, 'Albaranes'], [/^\/albaran\//, 'Albarán'],
+  [/^\/nuevo/, 'Nuevo albarán'], [/^\/estadisticas/, 'Estadísticas'], [/^\/clientes\/./, 'Cliente'],
+  [/^\/clientes/, 'Clientes'], [/^\/configuracion/, 'Configuración'], [/^\/perfil/, 'Perfil'],
+  [/^\/apps/, 'Aplicaciones'], [/^\/trabajo/, 'Trabajo'], [/^\/campo\//, 'Campo'],
+]
+function TituloPestana() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const seccion = TITULOS.find(([re]) => re.test(pathname))?.[1]
+    document.title = seccion ? `${seccion} · Trazam` : 'Trazam · COMSA Service'
+  }, [pathname])
+  return null
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <TituloPestana />
       <Routes>
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/campo/instalacion/:nombre" element={<PanelInstalacion />} />

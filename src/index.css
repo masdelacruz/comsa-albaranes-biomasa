@@ -79,7 +79,7 @@
 html { font-size: 14px; }
 body {
   font-family: var(--font-main);
-  background: var(--gray-50) url('./assets/app-bg.png') center / cover no-repeat fixed;
+  background: var(--gray-50) url('./assets/app-bg.webp') center / cover no-repeat fixed;
   color: var(--gray-900);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;

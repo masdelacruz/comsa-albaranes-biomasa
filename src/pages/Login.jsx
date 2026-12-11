@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, MapPin } from 'lucide-react'
 import { api, destinoTrasLogin } from '../lib/api'
-import logoFull from '../assets/logo_biomasa_full.png'
+import logoFull from '../assets/logo_biomasa_full.webp'
 import TextHoverEffect from '../components/TextHoverEffect'
 import './Login.css'
 

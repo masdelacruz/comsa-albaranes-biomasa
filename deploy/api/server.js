@@ -96,6 +96,8 @@ app.use((_req, res, next) => {
   res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()')
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin')
+  // App interna: que ningún buscador indexe nada (enlaces de campo incluidos)
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   res.setHeader(
     'Content-Security-Policy',
     [
@@ -136,10 +138,27 @@ app.use('/api/auditoria', require('./routes/auditoria'))
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, ts: new Date().toISOString() }))
 
+// Cualquier otra ruta /api: 404 en JSON (antes devolvía el index.html con 200)
+app.use('/api', (_req, res) => res.status(404).json({ error: 'No encontrado' }))
+
+// App interna, no pública: se pide a los robots que no rastreen nada
+app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /\n'))
+
 // ── Frontend estático (build de Vite) ─────────────────────────────
 const PUBLIC = path.join(__dirname, 'public')
-app.use(express.static(PUBLIC))
-app.get('*', (_req, res) => res.sendFile(path.join(PUBLIC, 'index.html')))
+app.use(express.static(PUBLIC, {
+  setHeaders: (res, ruta) => {
+    // Los ficheros de /assets llevan hash en el nombre: se pueden cachear para siempre
+    if (ruta.includes(path.sep + 'assets' + path.sep)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+  },
+}))
+
+// Rutas que existen en el front (App.jsx). El resto recibe el index.html con
+// 404 real: la SPA pinta su página de «no encontrada» y el código es correcto.
+const RUTAS_SPA = /^\/(|apps|panel|dashboard|nuevo|historial|albaranes|estadisticas|clientes|portales|configuracion|usuarios|auditoria|perfil|auth\/callback)\/?$|^\/(albaran|clientes)\/[^/]+\/?$|^\/(trabajo|campo)(\/.*)?$/
+app.get('*', (req, res) => {
+  res.status(RUTAS_SPA.test(req.path) ? 200 : 404).sendFile(path.join(PUBLIC, 'index.html'))
+})
 
 // ── Errores no controlados: respuesta genérica, sin detalles internos ──
 app.use((err, _req, res, _next) => {
