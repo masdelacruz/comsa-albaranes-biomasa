@@ -4,8 +4,9 @@ import { ArrowLeft, ExternalLink, CheckCircle, Clock, FileDown, Upload, Eye, Fil
 import OrigenTicket from '../components/OrigenTicket'
 import { Badge } from '../components/Badge'
 import PdfLoadingOverlay from '../components/PdfLoadingOverlay'
-import { generarPDF, generarPDFA5, cargarLogos } from '../utils/generarPDF'
+import { generarPDF, cargarLogos, precargarPDF } from '../utils/generarPDF'
 import { api } from '../lib/api'
+import { alEstarLibre } from '../utils/alEstarLibre'
 import { ESPECIES, TIPOS_BIOMASA } from '../data/mockData'
 import SelectField from '../components/SelectField'
 import EnviarMensaje from '../components/EnviarMensaje'
@@ -243,6 +244,7 @@ export default function DetalleAlbaran({ albaranes, simularFirma, updateFirma, s
     // ver generarPDF.js) para que al pulsar "Vista previa" o "Descargar PDF" ya
     // estén listos y no se note la espera de red la primera vez de la sesión.
     cargarLogos()
+    return alEstarLibre(precargarPDF)
   }, [])
 
   const a = albaranes.find(x => x.id === id)

@@ -1,17 +1,20 @@
 import { useState, useRef, useMemo, useEffect, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Download, Search, FileSpreadsheet, Upload, Trash2, X, Send, SlidersHorizontal, ListChecks, Plus, Pencil, Ban } from 'lucide-react'
-import ExcelJS from 'exceljs'
 import { Badge, FirmaSteps } from '../components/Badge'
 import PdfLoadingOverlay from '../components/PdfLoadingOverlay'
 import FilterSelect from '../components/FilterSelect'
 import SelectField from '../components/SelectField'
 import { useScrollEstable } from '../hooks/useScrollEstable'
 import { useEstadoSesion, useAlCambiar, useScrollSesion } from '../hooks/useEstadoSesion'
-import { generarPDF } from '../utils/generarPDF'
+import { generarPDF, precargarPDF } from '../utils/generarPDF'
+import { alEstarLibre } from '../utils/alEstarLibre'
 import { api } from '../lib/api'
 import '../components/shared.css'
 import './Historial.css'
+
+// exceljs pesa mucho: se carga aparte, no con el arranque de la app
+const cargarExcelJS = () => import('exceljs').then(m => m.default)
 
 const DOCS_COMPLETA   = '__completa'
 const DOCS_INCOMPLETA = '__incompleta'
@@ -70,6 +73,10 @@ export default function Historial({ albaranes, empresas = [], usuario, refetch, 
     ro.observe(wrap); ro.observe(tabla)
     return () => ro.disconnect()
   }, [])
+  useEffect(() => alEstarLibre(() => {
+    precargarPDF()
+    cargarExcelJS().catch(() => {})  // si falla, se reintenta al exportar
+  }), [])
   const [vista,    setVista]    = useEstadoSesion('historial:vista', 'activos')
   const [busqueda, setBusqueda] = useEstadoSesion('historial:busqueda', '')
   const [filtroInstalacion,  setFiltroInstalacion]  = useEstadoSesion('historial:filtroInstalacion', [])
@@ -356,6 +363,13 @@ export default function Historial({ albaranes, empresas = [], usuario, refetch, 
   const todosMarcados = filtrados.length > 0 && filtrados.every(a => seleccionados.has(a.id))
 
   const exportarExcel = async () => {
+    let ExcelJS
+    try {
+      ExcelJS = await cargarExcelJS()
+    } catch {
+      alert('No se ha podido cargar el exportador de Excel. Recarga la página e inténtalo de nuevo.')
+      return
+    }
     const wb = new ExcelJS.Workbook()
     wb.creator = 'Comsa Service'
     const ws = wb.addWorksheet('Albaranes', { views: [{ state: 'frozen', ySplit: 1 }] })

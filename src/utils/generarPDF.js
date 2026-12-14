@@ -1,8 +1,5 @@
-import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
 import { api } from '../lib/api'
 import { toBase64, fmt, imagenesOrigen } from './pdfHelpers'
-import { dibujarAlbaranPDF } from './pdfDraw'
 
 // ── caché de logos ──────────────────────────────────────────────────────────
 // Los logos institucionales (Comsa, Applus×4, PEFC, SURE) casi nunca cambian,
@@ -67,9 +64,17 @@ function getWorker() {
       // fallback síncrono en el hilo principal (ver dibujarEnWorkerOFallback).
       for (const [, p] of pendientes) p.reject(new Error(e.message || 'Error en el worker de PDF'))
       pendientes.clear()
+      // Un worker que ha fallado no vuelve a responder: el siguiente intento crea otro.
+      worker = null
     }
   }
   return worker
+}
+
+// Arranca el worker por adelantado: así las librerías de PDF no entran en la
+// carga inicial pero ya están listas cuando se pulsa el botón.
+export function precargarPDF() {
+  try { getWorker() } catch { /* generarPDF usará el hilo principal */ }
 }
 
 function dibujarEnWorker(a, options, logos) {
@@ -87,6 +92,7 @@ async function dibujarEnWorkerOFallback(a, options, logos) {
   try {
     return await dibujarEnWorker(a, options, logos)
   } catch {
+    const { dibujarAlbaranPDF } = await import('./pdfDraw')
     return dibujarAlbaranPDF(a, options, logos)
   }
 }
@@ -115,6 +121,7 @@ export async function generarPDF(a, options = {}) {
 //  ALBARÁN A5 HORIZONTAL (210 × 148 mm) — formato físico real
 // ─────────────────────────────────────────────────────────────────────────────
 export async function generarPDFA5(a) {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
   const doc      = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a5' })
   const W        = 210
   const margen   = 7
